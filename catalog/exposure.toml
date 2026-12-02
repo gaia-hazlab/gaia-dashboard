@@ -1,0 +1,125 @@
+# Exposure & impact
+id = "exposure"
+title = "Exposure & impact"
+description = "Who and what is exposed: people, building and agricultural value, expected annual loss by hazard, energy and transport infrastructure. Washington, read live from public services."
+bbox = [-124.9, 45.5, -116.9, 49.1]
+start = "2020-01-01T00:00:00Z"
+view = { center = [47.4, -120.5], zoom = 7 }
+role = "context"
+
+[[layers]]
+id = "population-density"
+title = "Population density 2020"
+group = "Exposure & impact"
+subgroup = "People"
+wms = { href = "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi", layers = ["GPW_Population_Density_2020"] }
+provider = "NASA SEDAC GPW v4 via GIBS"
+
+[[layers]]
+id = "social-vulnerability"
+title = "Social vulnerability (tract)"
+group = "Exposure & impact"
+subgroup = "People"
+geojson = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0/query?where=STATEABBRV%3D%27WA%27&outFields=TRACTFIPS,COUNTY,POPULATION,BUILDVALUE,AGRIVALUE,SOVI_RATNG,EAL_VALT,ERQK_EALT,LNDS_EALT,VLCN_EALT,WFIR_EALT,RISK_RATNG&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.005&f=geojson"
+provider = "FEMA National Risk Index"
+style = { kind = "categorical", property = "SOVI_RATNG", fillOpacity = 0.6, values = { "Very Low" = "#efeaf8", "Relatively Low" = "#c3b8f0", "Relatively Moderate" = "#8f7ee0", "Relatively High" = "#5b43b5", "Very High" = "#2a1a4f" } }
+
+[[layers]]
+id = "building-value"
+title = "Building value (tract)"
+group = "Exposure & impact"
+subgroup = "Economy"
+geojson = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0/query?where=STATEABBRV%3D%27WA%27&outFields=TRACTFIPS,COUNTY,POPULATION,BUILDVALUE,AGRIVALUE,SOVI_RATNG,EAL_VALT,ERQK_EALT,LNDS_EALT,VLCN_EALT,WFIR_EALT,RISK_RATNG&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.005&f=geojson"
+provider = "FEMA National Risk Index"
+style = { kind = "choropleth", property = "BUILDVALUE", breaks = [600000000.0, 750000000.0, 950000000.0, 1200000000.0], colors = ["#efeaf8", "#c3b8f0", "#8f7ee0", "#5b43b5", "#2a1a4f"], unit = "$", fillOpacity = 0.6 }
+
+[[layers]]
+id = "agriculture-value"
+title = "Agricultural value (tract)"
+group = "Exposure & impact"
+subgroup = "Economy"
+geojson = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0/query?where=STATEABBRV%3D%27WA%27&outFields=TRACTFIPS,COUNTY,POPULATION,BUILDVALUE,AGRIVALUE,SOVI_RATNG,EAL_VALT,ERQK_EALT,LNDS_EALT,VLCN_EALT,WFIR_EALT,RISK_RATNG&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.005&f=geojson"
+provider = "FEMA National Risk Index"
+style = { kind = "choropleth", property = "AGRIVALUE", breaks = [1, 50000.0, 1500000.0, 25000000.0], colors = ["#efeaf8", "#c3b8f0", "#8f7ee0", "#5b43b5", "#2a1a4f"], unit = "$", fillOpacity = 0.6 }
+
+[[layers]]
+id = "eal-all"
+title = "All hazards"
+group = "Exposure & impact"
+subgroup = "Expected annual loss"
+geojson = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0/query?where=STATEABBRV%3D%27WA%27&outFields=TRACTFIPS,COUNTY,POPULATION,BUILDVALUE,AGRIVALUE,SOVI_RATNG,EAL_VALT,ERQK_EALT,LNDS_EALT,VLCN_EALT,WFIR_EALT,RISK_RATNG&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.005&f=geojson"
+provider = "FEMA National Risk Index"
+on = true
+style = { kind = "choropleth", property = "EAL_VALT", breaks = [1100000.0, 1700000.0, 2400000.0, 3600000.0], colors = ["#fff1d6", "#fdc98a", "#f78f4e", "#d9502f", "#9c1f2e"], unit = "$/yr", fillOpacity = 0.6 }
+
+[[layers]]
+id = "eal-earthquake"
+title = "Earthquake"
+group = "Exposure & impact"
+subgroup = "Expected annual loss"
+geojson = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0/query?where=STATEABBRV%3D%27WA%27&outFields=TRACTFIPS,COUNTY,POPULATION,BUILDVALUE,AGRIVALUE,SOVI_RATNG,EAL_VALT,ERQK_EALT,LNDS_EALT,VLCN_EALT,WFIR_EALT,RISK_RATNG&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.005&f=geojson"
+provider = "FEMA National Risk Index"
+style = { kind = "choropleth", property = "ERQK_EALT", breaks = [200000.0, 700000.0, 1200000.0, 2100000.0], colors = ["#fff1d6", "#fdc98a", "#f78f4e", "#d9502f", "#9c1f2e"], unit = "$/yr", fillOpacity = 0.6 }
+
+[[layers]]
+id = "eal-landslide"
+title = "Landslide"
+group = "Exposure & impact"
+subgroup = "Expected annual loss"
+geojson = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0/query?where=STATEABBRV%3D%27WA%27&outFields=TRACTFIPS,COUNTY,POPULATION,BUILDVALUE,AGRIVALUE,SOVI_RATNG,EAL_VALT,ERQK_EALT,LNDS_EALT,VLCN_EALT,WFIR_EALT,RISK_RATNG&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.005&f=geojson"
+provider = "FEMA National Risk Index"
+style = { kind = "choropleth", property = "LNDS_EALT", breaks = [10, 100, 1500.0, 30000.0], colors = ["#fff1d6", "#fdc98a", "#f78f4e", "#d9502f", "#9c1f2e"], unit = "$/yr", fillOpacity = 0.6 }
+
+[[layers]]
+id = "eal-volcanic"
+title = "Volcanic"
+group = "Exposure & impact"
+subgroup = "Expected annual loss"
+geojson = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0/query?where=STATEABBRV%3D%27WA%27&outFields=TRACTFIPS,COUNTY,POPULATION,BUILDVALUE,AGRIVALUE,SOVI_RATNG,EAL_VALT,ERQK_EALT,LNDS_EALT,VLCN_EALT,WFIR_EALT,RISK_RATNG&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.005&f=geojson"
+provider = "FEMA National Risk Index"
+style = { kind = "choropleth", property = "VLCN_EALT", breaks = [10, 100, 1000.0, 25000.0], colors = ["#fff1d6", "#fdc98a", "#f78f4e", "#d9502f", "#9c1f2e"], unit = "$/yr", fillOpacity = 0.6 }
+
+[[layers]]
+id = "eal-wildfire"
+title = "Wildfire"
+group = "Exposure & impact"
+subgroup = "Expected annual loss"
+geojson = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0/query?where=STATEABBRV%3D%27WA%27&outFields=TRACTFIPS,COUNTY,POPULATION,BUILDVALUE,AGRIVALUE,SOVI_RATNG,EAL_VALT,ERQK_EALT,LNDS_EALT,VLCN_EALT,WFIR_EALT,RISK_RATNG&outSR=4326&geometryPrecision=4&maxAllowableOffset=0.005&f=geojson"
+provider = "FEMA National Risk Index"
+style = { kind = "choropleth", property = "WFIR_EALT", breaks = [100, 600, 2500.0, 350000.0], colors = ["#fff1d6", "#fdc98a", "#f78f4e", "#d9502f", "#9c1f2e"], unit = "$/yr", fillOpacity = 0.6 }
+
+[[layers]]
+id = "power-plants"
+title = "Power plants (142)"
+group = "Exposure & impact"
+subgroup = "Infrastructure"
+geojson = "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/Power_Plants_in_the_US/FeatureServer/0/query?where=State%3D%27Washington%27&outFields=Plant_Name,Utility_Na,PrimSource,Total_MW,County&outSR=4326&geometryPrecision=4&f=geojson"
+provider = "US EIA"
+style = { kind = "events", color = "#f2a900", size_by = "Total_MW", size_scale = "sqrt", size_k = 0.35 }
+
+[[layers]]
+id = "transmission"
+title = "Transmission lines ≥ 230 kV (568)"
+group = "Exposure & impact"
+subgroup = "Infrastructure"
+geojson = "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/US_Electric_Power_Transmission_Lines/FeatureServer/0/query?where=VOLTAGE%3E%3D230&outFields=OWNER,VOLTAGE,VOLT_CLASS,SUB_1,SUB_2&outSR=4326&geometryPrecision=4&geometry=-124.9%2C45.5%2C-116.9%2C49.1&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&f=geojson"
+provider = "HIFLD / EIA"
+style = { kind = "lines", color = "#c47f00", weight = 1.6 }
+
+[[layers]]
+id = "bridges"
+title = "Bridges, ≥ 10,000 vehicles/day (1,946)"
+group = "Exposure & impact"
+subgroup = "Infrastructure"
+geojson = "https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0/query?where=STATE_CODE_001%3D%2753%27%20AND%20ADT_029%3E%3D10000&outFields=STRUCTURE_NUMBER_008,FACILITY_CARRIED_007,FEATURES_DESC_006A,YEAR_BUILT_027,ADT_029,BRIDGE_CONDITION&outSR=4326&geometryPrecision=4&f=geojson"
+provider = "FHWA National Bridge Inventory (BTS NTAD)"
+style = { kind = "categorical", property = "BRIDGE_CONDITION", radius = 3.5, values = { G = "#3a9e5c", F = "#e8a33d", P = "#d6304d" }, labels = { G = "Good", F = "Fair", P = "Poor" } }
+
+[[layers]]
+id = "rail"
+title = "Rail mainlines (1,906 segments)"
+group = "Exposure & impact"
+subgroup = "Infrastructure"
+geojson = "https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_North_American_Rail_Network_Lines/FeatureServer/0/query?where=STATEAB%3D%27WA%27%20AND%20NET%3D%27M%27&outFields=RROWNER1,SUBDIV,TRACKS,PASSNGR&outSR=4326&geometryPrecision=4&f=geojson"
+provider = "FRA North American Rail Network (BTS NTAD)"
+style = { kind = "lines", color = "#4a4a4a", weight = 1.2, dash = "4 3" }

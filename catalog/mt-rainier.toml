@@ -1,0 +1,48 @@
+# Mount Rainier source simulations
+id = "mt-rainier"
+title = "Mount Rainier source simulations"
+description = "Synthetic seismograms at 114 stations around Mount Rainier from a 3D Green's-function database (SPECFEM3D, reciprocity)."
+bbox = [-121.945, 46.718, -121.578, 46.977]
+start = "2026-11-05T00:40:06Z"
+view = { center = [46.853, -121.76], zoom = 11 }
+derived_from = { source = "https://denolle-lab.github.io/mt-rainier-source-simulation/gfdb/recip_1km_v1/index.json", db_id = "recip_1km_v1", created = "2026-11-05T00:40:06+00:00", fetched = "2026-11-26" }
+links = [
+  { rel = "alternate", href = "https://denolle-lab.github.io/mt-rainier-source-simulation/", title = "3D simulator" },
+  { rel = "alternate", href = "https://denolle-lab.github.io/mt-rainier-digital-model/", title = "3D Seismic Atlas" },
+  { rel = "via", href = "https://github.com/Denolle-Lab/mt-rainier-source-simulation", title = "Source repository" },
+]
+
+[[layers]]
+id = "receivers"
+title = "Receivers (114)"
+group = "Simulation"
+subgroup = "Stations"
+geojson = "snapshots/mt-rainier/receivers.geojson"
+provider = "UW, CC, Z5 networks"
+on = true
+style = { kind = "points", color = "#FF00BB", symbol = "triangle-up" }
+
+[[layers]]
+id = "source-points"
+title = "Source points (308)"
+group = "Simulation"
+subgroup = "Green's-function database recip_1km_v1"
+geojson = "snapshots/mt-rainier/source-points.geojson"
+on = true
+style = { kind = "points", color = "#6d5bd0" }
+
+[[layers]]
+id = "mesh"
+title = "Simulation mesh footprint"
+group = "Simulation"
+subgroup = "Green's-function database recip_1km_v1"
+geojson = "snapshots/mt-rainier/mesh.geojson"
+on = true
+style = { color = "#2a1a4f", weight = 2, fillOpacity = 0.05 }
+
+[[layers]]
+id = "gf-database"
+title = "Green's functions (RGF1 binary)"
+group = "Simulation"
+subgroup = "Downloads"
+status = "not a map layer: used by the simulator"

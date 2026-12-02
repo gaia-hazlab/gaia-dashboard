@@ -1,0 +1,36 @@
+# Cascadia Offshore Sensor Atlas
+id = "coszo"
+title = "Cascadia Offshore Sensor Atlas"
+description = "Every instrument on and around the Cascadia offshore observatories (pressure, seismic, acoustic, currents, chemistry, fiber), placed on the seafloor."
+bbox = [-130.327, 43.989, -124.006, 46.263]
+start = "2010-01-01T00:00:00Z"
+view = { center = [45.0, -126.5], zoom = 7 }
+derived_from = { source = "https://coszo.org/atlas/atlas/sensors.json", fetched = "2026-11-26" }
+links = [
+  { rel = "alternate", href = "https://coszo.org/atlas/", title = "3D Sensor Atlas" },
+]
+
+[[layers]]
+id = "sensors"
+title = "Sensors (203 located of 219)"
+group = "Ocean observatory"
+subgroup = "Instruments by family"
+geojson = "snapshots/coszo/sensors.geojson"
+provider = "OOI, ONC, COSZO deployments"
+on = true
+style = { kind = "categorical", property = "family", values = { chemistry = "#1baf7a", currents = "#2a78d6", acoustic = "#b48cf2", pressure = "#e8a33d", seismic = "#FF00BB", fiber = "#4a4a4a" }, radius = 4.5, symbols = { seismic = "triangle-up" } }
+
+[[layers]]
+id = "sites"
+title = "Sites (35)"
+group = "Ocean observatory"
+subgroup = "Instruments by family"
+geojson = "snapshots/coszo/sites.geojson"
+style = { kind = "markers", color = "#ecebe6" }
+
+[[layers]]
+id = "subsurface"
+title = "Cable, DAS, faults, terrain"
+group = "Ocean observatory"
+subgroup = "3D"
+status = "3D only: open the Sensor Atlas"

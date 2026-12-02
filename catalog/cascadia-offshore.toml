@@ -1,0 +1,56 @@
+# Cascadia offshore catalog
+id = "cascadia-offshore"
+title = "Cascadia offshore catalog"
+description = "Ensemble deep-learning earthquake catalog offshore Cascadia, 2010-2016, with its stations and published moment tensors."
+bbox = [-131.0, 39.0, -119.5, 51.0]
+start = "2010-01-01T00:00:00Z"
+end = "2016-12-31T23:59:59Z"
+view = { center = [45.0, -125.25], zoom = 6 }
+derived_from = { source = "https://denolle-lab.github.io/cascadia_obs_ensemble/", atlas_built = "2026-11-22", fetched = "2026-11-26" }
+links = [
+  { rel = "alternate", href = "https://denolle-lab.github.io/cascadia_obs_ensemble/", title = "3D Atlas" },
+  { rel = "via", href = "https://github.com/Denolle-Lab/cascadia_obs_ensemble", title = "Source repository" },
+]
+
+[[layers]]
+id = "stations"
+title = "Stations (728)"
+group = "Ground-based sensors"
+subgroup = "Seismic (onshore + ocean bottom)"
+geojson = "snapshots/cascadia-offshore/stations.geojson"
+provider = "EarthScope / FDSN"
+on = true
+style = { kind = "points", color = "#66ccf2", symbol = "triangle-up" }
+
+[[layers]]
+id = "events"
+title = "Events, catalog v4 (172,340)"
+group = "Earthquakes"
+subgroup = "Ensemble deep-learning catalog"
+status = "inlined in the Atlas page; needs its own file (step 2)"
+
+[[layers]]
+id = "moment-tensors"
+title = "Moment tensors (253)"
+group = "Earthquakes"
+subgroup = "Published solutions"
+geojson = "snapshots/cascadia-offshore/moment-tensors.geojson"
+provider = "ANSS / NRCan / SLU"
+on = true
+style = { kind = "events", color = "#e8a33d", size_by = "magnitude", size_offset = 2.5 }
+
+[[layers]]
+id = "plate-boundaries"
+title = "Plate boundaries"
+group = "Structure"
+subgroup = "Tectonics"
+geojson = "snapshots/cascadia-offshore/plate-boundaries.geojson"
+on = true
+style = { color = "#2a1a4f", weight = 2, fill = false }
+
+[[layers]]
+id = "slab-faults"
+title = "Slab2, CFM faults, bathymetry"
+group = "Structure"
+subgroup = "3D surfaces"
+status = "3D only: open the Atlas"

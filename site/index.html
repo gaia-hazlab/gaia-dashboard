@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>GAIA dashboard</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GAIA HazLab dashboard: every GAIA project on one 2D map, built from a static STAC catalog, with exposure layers and links to each project's 3D viewer.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="nav"><div class="nav-inner">
+        <a href="https://gaia-hazlab.github.io/" class="logo">GAIA<span class="glow">·</span>HazLab</a>
+        <ul class="nav-links">
+            <li><a href="#" class="active">Dashboard</a></li>
+            <li><a href="stac/catalog.json">STAC catalog</a></li>
+            <li><a href="https://github.com/gaia-hazlab/gaia-dashboard">Source</a></li>
+        </ul>
+    </div></header>
+    <div class="dash-wrap">
+        <div class="map-col"><div id="map"></div></div>
+        <aside class="side">
+            <div class="kicker" id="kicker">GAIA projects</div>
+            <h1 id="title">Where our data live</h1>
+            <p class="intro" id="intro"></p>
+            <h2>Project</h2>
+            <div class="projects" id="projects"></div>
+            <div class="actions" id="actions"></div>
+            <h2>Layers</h2>
+            <div id="menu"></div>
+            <div class="tip">Every row on this page is read from <code>stac/catalog.json</code>. Adding a project
+                means adding a file to <code>catalog/</code>, not editing this page. 3D views stay on each project's own site.</div>
+        </aside>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js"></script>
+</body>
+</html>

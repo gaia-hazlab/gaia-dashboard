@@ -1,0 +1,50 @@
+name: Test, build and deploy
+
+# Every push and pull request: run the tests and build _site/ (catalog + page).
+# Pushes to main also deploy _site/ to GitHub Pages. The built STAC is never committed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tests (standard library only; the runner's python3 is 3.12)
+        run: python3 -m unittest discover -s tests -v
+      - name: Popup-link test (Node, preinstalled on the runner)
+        run: node tests/test_popup_links.mjs
+      - name: Build the site and the STAC catalog into _site/
+        run: python3 build_catalog.py
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0

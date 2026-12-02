@@ -1,0 +1,155 @@
+# Washington DataHub
+id = "washington"
+title = "Washington DataHub"
+description = "Colocated seismic, meteorological, hydrological and remote-sensing layers across Washington State (the layers of today's gaia-hazlab.github.io dashboard)."
+bbox = [-126.5, 44.5, -114.5, 50.5]
+start = "2025-01-01T00:00:00Z"
+end = "2025-12-31T23:59:59Z"
+view = { center = [47.4, -120.5], zoom = 7, label = "ne" }
+links = [
+  { rel = "via", href = "https://github.com/gaia-hazlab/catalog", title = "Catalog source code" },
+]
+
+[[layers]]
+id = "seismometers"
+title = "Seismometers"
+group = "Ground-based sensors"
+subgroup = "Seismic"
+geojson = "{gaia_catalog}/seismic-stations.geojson"
+provider = "IRIS / EarthScope"
+on = true
+style = { kind = "points", color = "#FF00BB", symbol = "triangle-up" }
+
+[[layers]]
+id = "infrasound"
+title = "Infrasound"
+group = "Ground-based sensors"
+subgroup = "Seismic"
+geojson = "{gaia_catalog}/infrasound-stations.geojson"
+provider = "IRIS / EarthScope"
+on = true
+style = { kind = "points", color = "#1A982F", symbol = "triangle-down" }
+
+[[layers]]
+id = "gnss"
+title = "GNSS / GPS"
+group = "Ground-based sensors"
+subgroup = "Geodetic"
+status = "layer coming soon"
+
+[[layers]]
+id = "precip"
+title = "Precipitation"
+group = "Ground-based sensors"
+subgroup = "Meteorology"
+geojson = "{gaia_catalog}/precip-stations.geojson"
+provider = "Synoptic"
+on = true
+style = { kind = "points", color = "#1B04E9" }
+
+[[layers]]
+id = "snotel"
+title = "SNOTEL (snow)"
+group = "Ground-based sensors"
+subgroup = "Meteorology"
+geojson = "{gaia_catalog}/snotel_stations.geojson"
+provider = "USDA NRCS"
+on = true
+style = { kind = "points", color = "#04E9E9" }
+
+[[layers]]
+id = "streamflow"
+title = "Streamflow gauges"
+group = "Ground-based sensors"
+subgroup = "Hydrology"
+geojson = "{gaia_catalog}/streamflow-stations.geojson"
+provider = "USGS"
+on = true
+style = { kind = "points", color = "#E9AC04" }
+
+[[layers]]
+id = "stageiv"
+title = "Stage IV Precip (Dec 2025)"
+group = "Spatial imagery"
+subgroup = "Atmospheric"
+cog = "https://gaia-hazlab-map-data.s3.us-west-2.amazonaws.com/rainfall_4km.tif"
+render = { rescale = [[0, 700]], colormap_name = "viridis", nodata = "nan" }
+provider = "NOAA Stage IV"
+
+[[layers]]
+id = "erm"
+title = "Max ERM (Dec 2025)"
+group = "Spatial imagery"
+subgroup = "Atmospheric"
+cog = "https://gaia-hazlab-map-data.s3.us-west-2.amazonaws.com/max_erm_4km.tif"
+render = { rescale = [[0, 3]], colormap_name = "plasma", nodata = "nan" }
+provider = "UW Atmos. Sci."
+
+[[layers]]
+id = "solus"
+title = "SOLUS100 soil depth"
+group = "Spatial imagery"
+subgroup = "Geological"
+cog = "https://storage.googleapis.com/solus100pub/anylithicdpt_cm_p.tif"
+render = { rescale = [[0, 200]], colormap_name = "gist_earth", minmax_zoom = [0, 11] }
+provider = "USDA SOLUS100"
+
+[[layers]]
+id = "vs30"
+title = "USGS Vs30 mosaic"
+group = "Spatial imagery"
+subgroup = "Geological"
+xyz = "https://earthquake.usgs.gov/arcgis/rest/services/eq/vs30_mosaic/MapServer/tile/{z}/{y}/{x}"
+provider = "USGS"
+
+[[layers]]
+id = "aster"
+title = "ASTER GDEM color index"
+group = "Spatial imagery"
+subgroup = "Geological"
+wms = { href = "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi", layers = ["ASTER_GDEM_Color_Index"] }
+provider = "NASA GIBS"
+
+[[layers]]
+id = "opera"
+title = "OPERA disturbance 2025"
+group = "Spatial imagery"
+subgroup = "Geological"
+wms = { href = "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi", layers = ["OPERA_L3_DIST-ANN-HLS_Color_Index"], dimensions = { TIME = "2025-01-01" } }
+provider = "NASA GIBS / OPERA"
+
+[[layers]]
+id = "eq"
+title = "2025 earthquake catalog"
+group = "Hazards & GIS"
+subgroup = "Events & boundaries"
+geojson = "{gaia_catalog}/pnw_eq_catalog_2025.geojson"
+provider = "PNSN / USGS ComCat"
+style = { kind = "events", color = "#d6604d", size_by = "magnitude" }
+
+[[layers]]
+id = "wildfire"
+title = "WA DNR wildfires (≥2023)"
+group = "Hazards & GIS"
+subgroup = "Events & boundaries"
+geojson = "https://gis.dnr.wa.gov/site3/rest/services/Public_Wildfire/WADNR_PUBLIC_WD_WildFire_Data/MapServer/0/query?where=YEAR%20%3E%3D%202023%20AND%20ACRES%20%3E%20247&outFields=*&f=geojson"
+provider = "WA DNR"
+style = { color = "#e2562a", weight = 2, fill = false }
+
+[[layers]]
+id = "landslides"
+title = "WA DNR landslides WY2025"
+group = "Hazards & GIS"
+subgroup = "Events & boundaries"
+geojson = "https://services.arcgis.com/4x406oNViizbGo13/arcgis/rest/services/Recently_Reported_Landslides_in_Washington_State/FeatureServer/0/query?where=WATER_YEAR%20%3D%20'2025-2026'&outFields=*&f=geojson"
+provider = "WA DNR"
+style = { color = "#c98a2b", kind = "markers" }
+
+[[layers]]
+id = "huc8"
+title = "Watershed sub-basins (HUC8)"
+group = "Hazards & GIS"
+subgroup = "Events & boundaries"
+geojson = "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/FeatureServer/4/query?where=1%3D1&geometry=-124%2C45%2C-116%2C49&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=name&f=geojson"
+provider = "USGS WBD"
+style = { color = "#5fa0ff", weight = 1.5, fillOpacity = 0.08 }
