@@ -1,0 +1,19 @@
+# Staged data (gaia-cli)
+id = "staged"
+title = "Staged data (gaia-cli)"
+description = "Zarr stores staged with gaia-cli on Kopah object storage, read live from the gaia-cli STAC catalog: a newly staged store appears here without a change to this repository. Stores may be temporary."
+bbox = [-180.0, -90.0, 180.0, 90.0]
+view = { center = [55.0, -135.0], zoom = 4 }
+role = "context"
+links = [
+  { rel = "via", href = "https://browser.moregeo.it/external/s3.kopah.uw.edu/gaia-scratch/gaia-cli/catalog.json", title = "Browse the gaia-cli catalog" },
+]
+
+[[layers]]
+id = "staged-stores"
+title = "Zarr stores staged with gaia-cli"
+group = "Staged data"
+subgroup = "gaia-cli on Kopah (live, may be temporary)"
+stac = "https://s3.kopah.uw.edu/gaia-scratch/gaia-cli/catalog.json"
+provider = "gaia-cli"
+style = { color = "#c26a00", weight = 2, fillOpacity = 0.05 }
