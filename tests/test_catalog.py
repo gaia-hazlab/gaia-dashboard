@@ -25,7 +25,7 @@ class BuiltCatalog(unittest.TestCase):
 
     def test_every_project_in_root(self):
         children = [l["href"].split("/")[1] for l in self.root["links"] if l["rel"] == "child"]
-        self.assertEqual(children, ["washington", "cascadia-offshore", "coszo", "mt-rainier", "peters-dome", "exposure"])
+        self.assertEqual(children, ["washington", "cascadia-offshore", "coszo", "mt-rainier", "peters-dome", "exposure", "staged"])
 
     def test_one_source_per_layer(self):
         for it in self.items:
@@ -40,6 +40,12 @@ class BuiltCatalog(unittest.TestCase):
             for h in hrefs:
                 with self.subTest(item=it["id"], href=h[:60]):
                     self.assertTrue(h.startswith("https://") or h.startswith("http://") or (p.parent / h).resolve().is_file())
+
+    def test_stac_source_is_a_catalog_asset(self):
+        """A `stac` layer becomes a data asset of type application/json, which app.js reads as a catalog."""
+        it = next(i for i in self.items if i["id"] == "staged-stores")
+        self.assertEqual(it["assets"]["data"]["type"], "application/json")
+        self.assertTrue(it["assets"]["data"]["href"].startswith("https://"))
 
     def test_ids_unique_within_project(self):
         keys = [(it["collection"], it["id"]) for it in self.items]

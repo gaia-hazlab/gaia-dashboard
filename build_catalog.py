@@ -15,7 +15,9 @@ STAC_VERSION = "1.1.0"
 RENDER = "https://stac-extensions.github.io/render/v2.0.0/schema.json"
 WEB_MAP_LINKS = "https://stac-extensions.github.io/web-map-links/v1.2.0/schema.json"
 COG = "image/tiff; application=geotiff; profile=cloud-optimized"
-SOURCES = ("geojson", "cog", "wms", "xyz")          # a layer has exactly one, or a `status` instead
+ASSET_TYPES = {"geojson": "application/geo+json", "cog": COG,
+               "stac": "application/json"}         # stac: a remote STAC catalog of Zarr stores (gaia-cli)
+SOURCES = (*ASSET_TYPES, "wms", "xyz")              # a layer has exactly one, or a `status` instead
 SYMBOLS = {"triangle-up", "triangle-down"}          # GAIA marker convention (README, "Markers")
 
 
@@ -72,13 +74,12 @@ def build_item(p, layer, refs, where):
         props["gaia:status"] = layer["status"]
     if "provider" in layer:
         props["providers"] = [{"name": layer["provider"], "roles": ["producer"]}]
-    if "geojson" in layer or "cog" in layer:
-        kind = "geojson" if "geojson" in layer else "cog"
+    kind = next((k for k in ASSET_TYPES if k in layer), None)
+    if kind:
         href, local = resolve(layer[kind], refs, where)
-        if local is not None:
+        if local is not None and kind == "geojson":
             bbox = bbox_of(local)
-        assets["data"] = {"href": href, "type": "application/geo+json" if kind == "geojson" else COG,
-                          "title": layer["title"], "roles": ["data"]}
+        assets["data"] = {"href": href, "type": ASSET_TYPES[kind], "title": layer["title"], "roles": ["data"]}
     if "render" in layer:
         props["renders"] = {"default": {"title": layer["title"], "assets": ["data"], **layer["render"]}}
         exts.append(RENDER)
