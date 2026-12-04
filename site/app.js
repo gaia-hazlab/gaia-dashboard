@@ -38,6 +38,9 @@ const extractUrl = v => { if (typeof v !== "string") return null; const t = v.tr
     return u && /^https?:\/\//i.test(u) ? u : null; };
 const alternates = c => (c ? c.links.filter(l => l.rel === "alternate") : []);
 const links3d = c => alternates(c).map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener">Open ${esc(l.title)} ↗</a>`).join("");
+// the curated data behind a project: its repository and published dataset (rel via), its DOI (rel cite-as)
+const dataLinks = c => c.links.filter(l => l.rel === "via" || l.rel === "cite-as")
+    .map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`).join(" · ");
 function popupHtml(p, project) {
     const name = p.station ? `${p.network||""}.${p.station}` : (p.name || p.Plant_Name || p.event_id || p.point_id
         || p.FACILITY_CARRIED_007 || (p.TRACTFIPS ? `Tract ${p.TRACTFIPS}, ${p.COUNTY}` : "") || p.stid || p.FIRENAME || "Feature");
@@ -205,6 +208,7 @@ function cardHtml(c) {
     const n = c.links.filter(l => l.rel === "item").length;
     return `<div class="card"><div class="pop-title">${esc(c.title)}</div><p>${esc(c.description)}</p>
         <div class="meta">${n} layers in its STAC collection</div>
+        ${dataLinks(c) ? `<div class="meta">Data: ${dataLinks(c)}</div>` : ""}
         <div class="pop-3d">${links3d(c)}<button data-open="${esc(c.id)}">Show its 2D layers here</button></div></div>`;
 }
 async function overview() {
@@ -252,7 +256,8 @@ async function openProject(id) {
     document.getElementById("intro").textContent = c.description;
     document.getElementById("actions").innerHTML =
         alternates(c).map(l => `<a class="primary" href="${esc(l.href)}" target="_blank" rel="noopener">Open ${esc(l.title)} ↗</a>`).join("") +
-        `<a href="${esc(c._href)}" target="_blank">STAC collection ↗</a>`;
+        `<a href="${esc(c._href)}" target="_blank">STAC collection ↗</a>` +
+        (dataLinks(c) ? `<div class="meta">Data: ${dataLinks(c)}</div>` : "");
     const [w, s, e, n] = c.extent.spatial.bbox[0];
     map.setMaxBounds(null);
     map.setView(c["gaia:view"].center, c["gaia:view"].zoom);
