@@ -25,7 +25,7 @@ class BuiltCatalog(unittest.TestCase):
 
     def test_every_project_in_root(self):
         children = [l["href"].split("/")[1] for l in self.root["links"] if l["rel"] == "child"]
-        self.assertEqual(children, ["washington", "cascadia-offshore", "coszo", "mt-rainier", "peters-dome", "exposure", "staged"])
+        self.assertEqual(children, ["washington", "cascadia-offshore", "coszo", "mt-rainier", "peters-dome", "cook-inlet-das", "exposure", "staged"])
 
     def test_one_source_per_layer(self):
         for it in self.items:
@@ -80,6 +80,19 @@ class RefusesBadInput(unittest.TestCase):
     def test_script_url(self):
         with self.assertRaises(SystemExit):
             self.build(geojson="javascript:alert(1)")
+
+    def test_project_link_not_http(self):
+        with self.assertRaises(SystemExit):
+            bc.build_collection({**self.P, "links": [{"rel": "via", "href": "javascript:alert(1)", "title": "x"}]}, [])
+
+    def test_project_link_malformed(self):
+        for bad in ({"rel": "via", "title": "no href"}, {"rel": "via", "href": 42}, "https://a.org/not-a-table"):
+            with self.subTest(link=bad), self.assertRaises(SystemExit):
+                bc.build_collection({**self.P, "links": [bad]}, [])
+
+    def test_project_link_scheme_is_case_insensitive(self):
+        c = bc.build_collection({**self.P, "title": "P", "description": "", "view": {}, "links": [{"rel": "via", "href": "HTTPS://a.org/x", "title": "x"}]}, [])
+        self.assertTrue(any(l["href"] == "HTTPS://a.org/x" for l in c["links"]))
 
     def test_unknown_symbol(self):
         with self.assertRaises(SystemExit):

@@ -14,7 +14,7 @@ Deployed to GitHub Pages by `.github/workflows/pages.yml`.
 
 ```bash
 python3 build_catalog.py                          # build _site/ (fails loudly on a bad TOML)
-python3 -m unittest discover -s tests -v          # 10 checks, < 1 s
+python3 -m unittest discover -s tests -v          # 13 checks, < 1 s
 node tests/test_popup_links.mjs                    # popup links are http(s) only
 node tests/test_stac_footprints.mjs                # staged-store layer skips incomplete STAC items
 python3 -m http.server --directory _site 8000     # view at http://localhost:8000
@@ -64,7 +64,7 @@ Item: `properties.title`, `gaia:group`, `gaia:subgroup`, `gaia:on`, `gaia:style`
 `rel` `wms` (`wms:layers`, `wms:dimensions`) or `xyz` (web-map-links extension).
 Collection: `title`, `description`, `extent.spatial.bbox[0]`, `gaia:view` (`center`, `zoom`, optional
 `label = "ne"`), `gaia:role = "context"` (shared layers, no footprint; several allowed), links `alternate` (3D
-viewers, zarr-viewer)
+viewers, zarr-viewer), `via` (dataset repository, published dataset) and `cite-as` (DOI), all http(s)
 and `item`. If you add a field, document it in `README.md` ("Layer reference") in the same commit.
 
 ## Before you open a pull request
