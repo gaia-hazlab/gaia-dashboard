@@ -10,9 +10,9 @@ derived_from = { source = "gaia-hazlab/gaia-peters-dome docs/atlas/data/ (script
 links = [
   { rel = "alternate", href = "https://gaia-hazlab.github.io/gaia-peters-dome/atlas/", title = "3D Atlas (prototype)" },
   { rel = "alternate", href = "https://gaia-hazlab.github.io/gaia-peters-dome/", title = "event report" },
-  { rel = "alternate", href = "https://source-cooperative.github.io/zarr-viewer/?url=https%3A%2F%2Fs3.kopah.uw.edu%2Fgaia-scratch%2Fgaia-cli%2Fgithub-workflows%2Fpeters-dome%2Fpeters-dome.zarr&min_zoom=0&lng=-151.1904&lat=63.1455&zoom=10.5&var=rasters%2Fsentinel1-rtc%2Fvv&panel=open&basemap=satellite", title = "Zarr store in zarr-viewer" },
+  { rel = "alternate", href = "https://source-cooperative.github.io/zarr-viewer/?url=https%3A%2F%2Fhuggingface.co%2Fdatasets%2Fgaia-hazlab%2Fpeters-dome%2Fresolve%2Fv2.0%2Fpeters_dome_curated.zarr&min_zoom=0&lng=-151.1904&lat=63.1455&zoom=10.5&var=rasters%2Fsentinel2%2Fred&panel=open&basemap=satellite", title = "curated Zarr store in zarr-viewer" },
   { rel = "via", href = "https://github.com/gaia-hazlab/gaia-peters-dome", title = "Dataset repository" },
-  { rel = "via", href = "https://huggingface.co/datasets/gaia-hazlab/peters-dome", title = "Hugging Face dataset (v1.0, CC BY 4.0)" },
+  { rel = "via", href = "https://huggingface.co/datasets/gaia-hazlab/peters-dome/tree/v2.0", title = "Hugging Face dataset (v2.0, CC BY 4.0)" },
 ]
 
 [[layers]]
@@ -60,4 +60,4 @@ id = "container"
 title = "SAR, optical, DEMs, glacier, geology, soil, met"
 group = "Container"
 subgroup = "Zarr store"
-status = "staged by gaia-cli: open the Zarr store in zarr-viewer"
+status = "curated store on Hugging Face (v2.0): open it in zarr-viewer"
