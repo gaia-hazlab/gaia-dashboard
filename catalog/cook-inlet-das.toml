@@ -1,0 +1,28 @@
+# Cook Inlet DAS + broadband (Alaska)
+# Linked, not copied: the catalogue is preliminary and lives only inside its atlas page, and the
+# atlas repository has no licence yet. The dashboard draws the footprint and links to the atlas.
+id = "cook-inlet-das"
+title = "Cook Inlet DAS + broadband"
+description = "Earthquakes located with two seafloor fibre-optic cables in lower Cook Inlet (DAS) and the regional broadband stations, June to December 2023, next to the ANSS events of the same period. Preliminary catalogue; the events, cables and stations are in its 3D atlas."
+bbox = [-153.3, 59.0, -150.6, 60.4]
+start = "2023-06-08T00:00:00Z"
+end = "2023-12-31T23:59:59Z"
+view = { center = [59.7, -151.95], zoom = 8 }
+links = [
+  { rel = "alternate", href = "https://arose1234.github.io/cook_inlet_das_atlas/", title = "3D DAS + broadband Atlas" },
+  { rel = "via", href = "https://github.com/arose1234/cook_inlet_das_atlas", title = "Atlas repository" },
+]
+
+[[layers]]
+id = "catalogue"
+title = "Joint DAS + broadband catalogue, 2023"
+group = "Event catalogue"
+subgroup = "Preliminary"
+status = "in the 3D Atlas only: no published file yet"
+
+[[layers]]
+id = "cables"
+title = "DAS cables (TERRA, KKFL-S)"
+group = "Distributed acoustic sensing"
+subgroup = "Seafloor fibre"
+status = "in the 3D Atlas only: no published file yet"

@@ -37,7 +37,7 @@ python3 -m http.server --directory _site 8000
 Open http://localhost:8000. Useful links: `?project=peters-dome`, `?card=mt-rainier` (a project card),
 `?on=eal-earthquake,bridges` (turn layers on by id).
 
-Run the tests: `python3 -m unittest discover -s tests -v` (10 checks) and `node tests/test_popup_links.mjs`
+Run the tests: `python3 -m unittest discover -s tests -v` (11 checks) and `node tests/test_popup_links.mjs`
 (7 cases; Node is the only other tool, and only for this test). Both take under a second.
 
 ## Common tasks
@@ -61,7 +61,10 @@ Then `python3 build_catalog.py`, reload the page, run the tests, open a pull req
 `title`, `description`, `bbox` (west, south, east, north), `view` and `layers`, and add the id to
 `projects` in `catalog/catalog.toml`. Put the project's viewers in `links` with `rel = "alternate"`: its 3D
 viewer, and its Zarr store in [zarr-viewer](https://source-cooperative.github.io/zarr-viewer/) if gaia-cli
-staged one. The card and every popup then link to them.
+staged one. The card and every popup then link to them. Put the curated dataset behind the project in
+`links` too: its repository and its published copy (Hugging Face) with `rel = "via"`, its DOI with
+`rel = "cite-as"`; the card lists them under "Data". A project whose data are not published yet gets
+a footprint, its viewer link and `status` rows, nothing copied (`catalog/cook-inlet-das.toml`).
 
 **Staged data.** Every store staged with gaia-cli is listed in its STAC catalog
 (`https://s3.kopah.uw.edu/gaia-scratch/gaia-cli/catalog.json`). The "Staged data" layer reads that catalog
@@ -122,17 +125,17 @@ uses diamonds); the inverted triangle pairs ground and air sensors. A test enfor
 
 | Path | Lines | What |
 |---|---|---|
-| `site/app.js` | 280 | the map: popups, markers, styles and legend, STAC item to Leaflet layer, staged stores, menu, overview, boot |
+| `site/app.js` | 285 | the map: popups, markers, styles and legend, STAC item to Leaflet layer, staged stores, menu, overview, boot |
 | `site/style.css`, `site/index.html` | 134 | look and page skeleton |
-| `build_catalog.py` | 157 | TOML to STAC, with checks; standard library only |
-| `catalog/*.toml` | about 510 | the content: 5 projects and 2 shared collections (exposure, staged data), 47 layers |
-| `tests/` | 111 | the checks listed below (Python, plus one Node file for popup links) |
+| `build_catalog.py` | 160 | TOML to STAC, with checks; standard library only |
+| `catalog/*.toml` | about 540 | the content: 6 projects and 2 shared collections (exposure, staged data), 49 layers |
+| `tests/` | 115 | the checks listed below (Python, plus one Node file for popup links) |
 | `snapshots/` | data | GeoJSON copied from projects that do not publish files yet |
 | `.github/workflows/pages.yml` | 50 | test, build, deploy |
 
 What the tests check: the build runs; every project is in the catalog; every layer has exactly one source;
 every link is http(s) or a file that ships with the site; a `stac` layer becomes a catalog asset; ids are unique; sensor markers follow the
-convention; the builder refuses two sources, no source, a `javascript:` URL and an unknown marker; popups
+convention; the builder refuses two sources, no source, a `javascript:` URL (in a layer or a project link) and an unknown marker; popups
 turn only http(s) URLs into links (`javascript:` and `data:` stay text).
 What they do not check: that remote services answer (the gaia-cli catalog among them), and how the page looks. Before merging a change to
 `site/`, open the page and click a project label, a feature and a layer toggle.
@@ -145,6 +148,11 @@ What they do not check: that remote services answer (the gaia-cli catalog among 
 - **Live services where they exist.** Exposure layers query FEMA, EIA, BTS and NASA services directly (one
   request each, all under their 2,000-record limit). Station layers from gaia-hazlab/catalog are pinned to a
   commit. Snapshots are temporary.
+- **Two catalogs, two jobs.** The gaia-cli catalog describes Zarr stores and nothing else; this
+  repository's catalog holds the projects, their context layers and the links to their curated datasets
+  (review of gaia-hazlab/gaia-hazlab.github.io#65, 2026-12-03).
+- **One repository per curated dataset.** A dataset (Peters Dome) has its own repository and a published
+  store; gaia-cli stays the framework that stages it. The dashboard only links to them.
 - **Staged stores are read live, not pinned.** The gaia-cli catalog changes whenever a store is staged
   or removed, and following it is the point; the layer says the stores may be temporary.
 - **No build tools for the page.** Plain HTML, CSS and one script, so it still works in five years.
