@@ -133,7 +133,8 @@ uses diamonds); the inverted triangle pairs ground and air sensors. A test enfor
 What the tests check: the build runs; every project is in the catalog; every layer has exactly one source;
 every link is http(s) or a file that ships with the site; a `stac` layer becomes a catalog asset; ids are unique; sensor markers follow the
 convention; the builder refuses two sources, no source, a `javascript:` URL and an unknown marker; popups
-turn only http(s) URLs into links (`javascript:` and `data:` stay text).
+turn only http(s) URLs into links (`javascript:` and `data:` stay text); the staged-stores layer skips STAC
+items without a data asset, a bbox or a geometry (`node tests/test_stac_footprints.mjs`).
 What they do not check: that remote services answer (the gaia-cli catalog among them), and how the page looks. Before merging a change to
 `site/`, open the page and click a project label, a feature and a layer toggle.
 

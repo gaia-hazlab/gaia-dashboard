@@ -16,6 +16,7 @@ Deployed to GitHub Pages by `.github/workflows/pages.yml`.
 python3 build_catalog.py                          # build _site/ (fails loudly on a bad TOML)
 python3 -m unittest discover -s tests -v          # 10 checks, < 1 s
 node tests/test_popup_links.mjs                    # popup links are http(s) only
+node tests/test_stac_footprints.mjs                # staged-store layer skips incomplete STAC items
 python3 -m http.server --directory _site 8000     # view at http://localhost:8000
 ```
 
