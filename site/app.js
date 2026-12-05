@@ -142,8 +142,10 @@ async function stacFootprints(url) {
     const cat = await getJSON(url);
     const items = await Promise.all(cat.links.filter(l => l.rel === "item").map(l => {
         const u = abs(l.href, url); return getJSON(u).then(it => ({ it, u })); }));
-    return { type:"FeatureCollection", features:items.filter(({ it }) => it.geometry && it.assets.data).map(({ it, u }) => {
-        const P = it.properties, [w, s, e, n] = it.bbox, day = d => (d || "").slice(0, 10);
+    // assets, bbox and properties are optional in STAC: an item without a data asset or a footprint is skipped
+    const ok = it => it && it.geometry && it.assets?.data?.href && Array.isArray(it.bbox) && it.bbox.length >= 4;
+    return { type:"FeatureCollection", features:items.filter(({ it }) => ok(it)).map(({ it, u }) => {
+        const P = it.properties || {}, [w, s, e, n] = it.bbox.length === 6 ? [it.bbox[0], it.bbox[1], it.bbox[3], it.bbox[4]] : it.bbox, day = d => (d || "").slice(0, 10);
         const q = new URLSearchParams({ url:abs(it.assets.data.href, u), min_zoom:"0", lng:((w + e) / 2).toFixed(4), lat:((s + n) / 2).toFixed(4),
             zoom:Math.min(12, Math.log2(360 / Math.max(e - w, 0.01))).toFixed(1), panel:"open", basemap:"satellite" });
         return { type:"Feature", geometry:it.geometry, properties:{ name:P.title || it.id,

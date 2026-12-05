@@ -102,8 +102,9 @@ def build_item(p, layer, refs, where):
 
 def build_collection(p, items):
     for link in p.get("links", []):
-        if not link["href"].startswith(("https://", "http://")):
-            fail(f"catalog/{p['id']}.toml", f"link {link['href']!r} is not an http(s) URL")
+        href = link.get("href") if isinstance(link, dict) else None
+        if not isinstance(href, str) or not href.lower().startswith(("https://", "http://")):
+            fail(f"catalog/{p['id']}.toml", f"link {link!r} has no http(s) href")
     c = {"type": "Collection", "stac_version": STAC_VERSION, "stac_extensions": [], "id": p["id"],
          "title": p["title"], "description": p["description"], "license": "other",   # STAC 1.1: non-SPDX
          "extent": {"spatial": {"bbox": [p["bbox"]]}, "temporal": {"interval": [[p.get("start"), p.get("end")]]}},
