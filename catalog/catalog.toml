@@ -3,7 +3,7 @@ title = "GAIA dashboard"
 description = "One collection per project; one item per map layer."
 
 # Order of the project buttons in the sidebar. A file in catalog/ that is not listed here is an error.
-projects = ["washington", "cascadia-offshore", "coszo", "mt-rainier", "peters-dome", "exposure"]
+projects = ["washington", "cascadia-offshore", "coszo", "mt-rainier", "peters-dome", "exposure", "staged"]
 
 # Upstream sources that layer URLs refer to as {name}. Pin each to a commit and bump it on purpose,
 # so the same catalog always resolves to the same data.

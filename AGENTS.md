@@ -14,8 +14,9 @@ Deployed to GitHub Pages by `.github/workflows/pages.yml`.
 
 ```bash
 python3 build_catalog.py                          # build _site/ (fails loudly on a bad TOML)
-python3 -m unittest discover -s tests -v          # 9 checks, < 1 s
+python3 -m unittest discover -s tests -v          # 10 checks, < 1 s
 node tests/test_popup_links.mjs                    # popup links are http(s) only
+node tests/test_stac_footprints.mjs                # staged-store layer skips incomplete STAC items
 python3 -m http.server --directory _site 8000     # view at http://localhost:8000
 ```
 
@@ -29,14 +30,16 @@ popup-link test.
 2. **Never commit `_site/`** or any generated STAC. It is built in CI.
 3. **Content lives in TOML.** Add or change layers and projects in `catalog/`, never in `site/` or the
    builder. A project's file name equals its `id` and the id is listed in `catalog/catalog.toml`.
-4. **Exactly one source per layer** (`geojson`, `cog`, `wms`, `xyz`) or a `status`.
+4. **Exactly one source per layer** (`geojson`, `cog`, `stac`, `wms`, `xyz`) or a `status`.
 5. **Links are http(s)** or files under `snapshots/`. Popup links are built only from http(s) URLs
    (`extractUrl` in `site/app.js`); keep it that way.
 6. **Pin upstream refs.** URLs into other repositories use a `{name}` from `[refs]` in `catalog/catalog.toml`,
-   pinned to a commit SHA, never to `refs/heads/main`.
+   pinned to a commit SHA, never to `refs/heads/main`. One exception: the `stac` layer in
+   `catalog/staged.toml` reads the live gaia-cli catalog on purpose (README, "Decisions on record").
 7. **Markers:** seismometer `triangle-up`, infrasound `triangle-down`, black edge, 12 px. Other point
    sensors are 8 px circles. A test enforces it.
-8. **3D stays out.** This page links to 3D viewers (`rel = "alternate"`); it does not render 3D.
+8. **Viewers stay out.** This page links to 3D viewers and to zarr-viewer (`rel = "alternate"`); it does
+   not render 3D or read Zarr.
 9. **Size budget.** `site/app.js` under 300 lines, `build_catalog.py` under 200. If a change needs more,
    say why in the pull request; prefer removing code.
 
@@ -47,7 +50,7 @@ popup-link test.
 | `catalog/catalog.toml` | project order, pinned `[refs]` |
 | `catalog/<project>.toml` | one project: extent, view, links, layers |
 | `build_catalog.py` | validate TOML, write STAC items, collections and the root catalog into `_site/stac/` |
-| `site/app.js` | sections in order: helpers, popups, markers, styles and legend, `layerFor` (STAC item to Leaflet layer), menu, overview, project view, boot |
+| `site/app.js` | sections in order: helpers, popups, markers, styles and legend, `layerFor` (STAC item to Leaflet layer), `stacFootprints` (gaia-cli catalog to footprints), menu, overview, project view, boot |
 | `site/style.css`, `site/index.html` | look and skeleton |
 | `snapshots/` | copied GeoJSON, provenance in `snapshots/README.md`; data, do not edit by hand |
 | `tests/test_catalog.py` | builder and catalog checks |
@@ -56,10 +59,12 @@ popup-link test.
 ## STAC fields the page reads
 
 Item: `properties.title`, `gaia:group`, `gaia:subgroup`, `gaia:on`, `gaia:style`, `gaia:status`,
-`providers[0].name`, `renders.default` (render extension); `assets.data.href` and `.type`; links with
+`providers[0].name`, `renders.default` (render extension); `assets.data.href` and `.type`
+(`application/json` means a remote STAC catalog of Zarr stores, read by `stacFootprints`); links with
 `rel` `wms` (`wms:layers`, `wms:dimensions`) or `xyz` (web-map-links extension).
 Collection: `title`, `description`, `extent.spatial.bbox[0]`, `gaia:view` (`center`, `zoom`, optional
-`label = "ne"`), `gaia:role = "context"` (shared layers, no footprint), links `alternate` (3D viewers)
+`label = "ne"`), `gaia:role = "context"` (shared layers, no footprint; several allowed), links `alternate` (3D
+viewers, zarr-viewer)
 and `item`. If you add a field, document it in `README.md` ("Layer reference") in the same commit.
 
 ## Before you open a pull request

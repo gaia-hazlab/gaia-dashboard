@@ -37,7 +37,7 @@ python3 -m http.server --directory _site 8000
 Open http://localhost:8000. Useful links: `?project=peters-dome`, `?card=mt-rainier` (a project card),
 `?on=eal-earthquake,bridges` (turn layers on by id).
 
-Run the tests: `python3 -m unittest discover -s tests -v` (9 checks) and `node tests/test_popup_links.mjs`
+Run the tests: `python3 -m unittest discover -s tests -v` (10 checks) and `node tests/test_popup_links.mjs`
 (7 cases; Node is the only other tool, and only for this test). Both take under a second.
 
 ## Common tasks
@@ -59,8 +59,15 @@ Then `python3 build_catalog.py`, reload the page, run the tests, open a pull req
 
 **Add a project.** Copy the smallest file (`catalog/coszo.toml`), change `id` (it must equal the file name),
 `title`, `description`, `bbox` (west, south, east, north), `view` and `layers`, and add the id to
-`projects` in `catalog/catalog.toml`. Put the project's 3D viewer in `links` with `rel = "alternate"`; the
-card and every popup then link to it.
+`projects` in `catalog/catalog.toml`. Put the project's viewers in `links` with `rel = "alternate"`: its 3D
+viewer, and its Zarr store in [zarr-viewer](https://source-cooperative.github.io/zarr-viewer/) if gaia-cli
+staged one. The card and every popup then link to them.
+
+**Staged data.** Every store staged with gaia-cli is listed in its STAC catalog
+(`https://s3.kopah.uw.edu/gaia-scratch/gaia-cli/catalog.json`). The "Staged data" layer reads that catalog
+when it is switched on and draws one footprint per store; the popup opens the store in zarr-viewer, in a
+[STAC browser](https://browser.moregeo.it/external/s3.kopah.uw.edu/gaia-scratch/gaia-cli/catalog.json),
+or as raw STAC JSON. A newly staged store appears without a change here. Try `?on=staged-stores`.
 
 **Update the Washington station layers.** They come from
 [gaia-hazlab/catalog](https://github.com/gaia-hazlab/catalog) at a pinned commit. Change `gaia_catalog`
@@ -79,6 +86,7 @@ Every layer has `id`, `title`, `group`, `subgroup` and **exactly one** source:
 | `cog` | URL of a cloud-optimized GeoTIFF, with `render = { rescale = [[min, max]], colormap_name = "viridis", nodata = "nan" }` | tiles from titiler.xyz |
 | `wms` | `{ href = "...", layers = ["..."], dimensions = { TIME = "2025-01-01" } }` | WMS tiles |
 | `xyz` | tile URL with `{z}/{x}/{y}` | tiles |
+| `stac` | URL of a STAC catalog whose items are Zarr stores (gaia-cli) | one footprint per store, popup links to zarr-viewer |
 | `status` | text such as `"layer coming soon"` instead of a source | a greyed-out menu row |
 
 Optional: `provider` (shown under the title), `on = true` (on when the project opens), `start`/`end`
@@ -114,19 +122,20 @@ uses diamonds); the inverted triangle pairs ground and air sensors. A test enfor
 
 | Path | Lines | What |
 |---|---|---|
-| `site/app.js` | 261 | the map: popups, markers, styles and legend, STAC item to Leaflet layer, menu, overview, boot |
+| `site/app.js` | 280 | the map: popups, markers, styles and legend, STAC item to Leaflet layer, staged stores, menu, overview, boot |
 | `site/style.css`, `site/index.html` | 134 | look and page skeleton |
-| `build_catalog.py` | 156 | TOML to STAC, with checks; standard library only |
-| `catalog/*.toml` | about 490 | the content: 6 projects, 46 layers |
-| `tests/` | 105 | the checks listed below (Python, plus one Node file for popup links) |
+| `build_catalog.py` | 157 | TOML to STAC, with checks; standard library only |
+| `catalog/*.toml` | about 510 | the content: 5 projects and 2 shared collections (exposure, staged data), 47 layers |
+| `tests/` | 111 | the checks listed below (Python, plus one Node file for popup links) |
 | `snapshots/` | data | GeoJSON copied from projects that do not publish files yet |
 | `.github/workflows/pages.yml` | 50 | test, build, deploy |
 
 What the tests check: the build runs; every project is in the catalog; every layer has exactly one source;
-every link is http(s) or a file that ships with the site; ids are unique; sensor markers follow the
+every link is http(s) or a file that ships with the site; a `stac` layer becomes a catalog asset; ids are unique; sensor markers follow the
 convention; the builder refuses two sources, no source, a `javascript:` URL and an unknown marker; popups
-turn only http(s) URLs into links (`javascript:` and `data:` stay text).
-What they do not check: that remote services answer, and how the page looks. Before merging a change to
+turn only http(s) URLs into links (`javascript:` and `data:` stay text); the staged-stores layer skips STAC
+items without a data asset, a bbox or a geometry (`node tests/test_stac_footprints.mjs`).
+What they do not check: that remote services answer (the gaia-cli catalog among them), and how the page looks. Before merging a change to
 `site/`, open the page and click a project label, a feature and a layer toggle.
 
 ## Decisions on record
@@ -137,6 +146,8 @@ What they do not check: that remote services answer, and how the page looks. Bef
 - **Live services where they exist.** Exposure layers query FEMA, EIA, BTS and NASA services directly (one
   request each, all under their 2,000-record limit). Station layers from gaia-hazlab/catalog are pinned to a
   commit. Snapshots are temporary.
+- **Staged stores are read live, not pinned.** The gaia-cli catalog changes whenever a store is staged
+  or removed, and following it is the point; the layer says the stores may be temporary.
 - **No build tools for the page.** Plain HTML, CSS and one script, so it still works in five years.
 
 Open questions and history: gaia-hazlab/gaia-hazlab.github.io#65 (the mockup and its review) and #66.

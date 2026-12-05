@@ -5,6 +5,9 @@
 const ROOT = new URL("stac/catalog.json", location.href).href;
 const TITILER = "https://titiler.xyz/cog/tiles/WebMercatorQuad/{z}/{x}/{y}";
 const COG = "image/tiff; application=geotiff; profile=cloud-optimized";
+const STAC = "application/json";   // asset that is a remote STAC catalog of Zarr stores (gaia-cli)
+const ZARR_VIEWER = "https://source-cooperative.github.io/zarr-viewer/";
+const STAC_BROWSER = "https://browser.moregeo.it/external/";
 const OVERVIEW_INTRO = "Each project publishes a STAC collection. Click a footprint for its 3D viewer, "
     + "or overlay who and what is exposed.";
 const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
@@ -23,7 +26,7 @@ const legend = L.control({ position:"bottomleft" });
 legend.onAdd = () => { const d = L.DomUtil.create("div", "legend"); d.id = "legend"; return d; };
 legend.addTo(map);
 
-let projects = [], context = null;   // collections: projects get footprints; context layers show everywhere
+let projects = [], contexts = [];    // collections: projects get footprints; context layers show everywhere
 let active = [];                      // { item, layer } currently on the map
 let footprints = null;
 
@@ -125,9 +128,27 @@ function layerFor(item, row, project) {
     });
     const small = row.querySelector("small"), base = small.textContent;
     small.textContent = "loading…";
-    getJSON(a.href).then(d => { g.addData(d); small.textContent = `${(d.features||[]).length.toLocaleString()} features · ${base}`; })
+    (a.type === STAC ? stacFootprints(a.href) : getJSON(a.href)).then(d => { g.addData(d); small.textContent = `${(d.features||[]).length.toLocaleString()} features · ${base}`; })
         .catch(() => { small.textContent = "failed to load"; });
     return g;
+}
+
+// A remote STAC catalog of Zarr stores (gaia-cli) → one footprint per store. The popup links to the store in
+// zarr-viewer and to its STAC item, so a newly staged store shows up without a change here.
+async function stacFootprints(url) {
+    const cat = await getJSON(url);
+    const items = await Promise.all(cat.links.filter(l => l.rel === "item").map(l => {
+        const u = abs(l.href, url); return getJSON(u).then(it => ({ it, u })); }));
+    // assets, bbox and properties are optional in STAC: an item without a data asset or a footprint is skipped
+    const ok = it => it && it.geometry && it.assets?.data?.href && Array.isArray(it.bbox) && it.bbox.length >= 4;
+    return { type:"FeatureCollection", features:items.filter(({ it }) => ok(it)).map(({ it, u }) => {
+        const P = it.properties || {}, [w, s, e, n] = it.bbox.length === 6 ? [it.bbox[0], it.bbox[1], it.bbox[3], it.bbox[4]] : it.bbox, day = d => (d || "").slice(0, 10);
+        const q = new URLSearchParams({ url:abs(it.assets.data.href, u), min_zoom:"0", lng:((w + e) / 2).toFixed(4), lat:((s + n) / 2).toFixed(4),
+            zoom:Math.min(12, Math.log2(360 / Math.max(e - w, 0.01))).toFixed(1), panel:"open", basemap:"satellite" });
+        return { type:"Feature", geometry:it.geometry, properties:{ name:P.title || it.id,
+            period:`${day(P.start_datetime || P.datetime)} to ${day(P.end_datetime)}`, description:P.description,
+            "open in zarr-viewer":`${ZARR_VIEWER}?${q}`, "STAC browser":STAC_BROWSER + u.replace(/^https?:\/\//, ""), "STAC item":u } };
+    }) };
 }
 
 // ---- sidebar menu: group → subgroup → items ----
@@ -216,14 +237,14 @@ async function overview() {
     const card = new URLSearchParams(location.search).get("card");
     if (byId[card]) setTimeout(() => byId[card].openPopup(), 300);
     history.replaceState(null, "", location.pathname + (wantOn.size ? `?on=${[...wantOn].join(",")}` : ""));
-    if (context) renderMenu(await loadItems(context), { honorDefaults:true });
+    for (const c of contexts) renderMenu(await loadItems(c), { honorDefaults:true, openFirst:c === contexts[0] });
 }
 map.on("popupopen", e => {
     const btn = e.popup.getElement().querySelector("button[data-open]");
     if (btn) btn.onclick = () => openProject(btn.dataset.open);
 });
 
-// ---- one project: its layers, then the shared exposure layers (off by default) ----
+// ---- one project: its layers, then the shared context layers (off by default) ----
 async function openProject(id) {
     const c = projects.find(x => x.id === id); if (!c) return overview();
     clearAll(); markActive(id);
@@ -239,7 +260,7 @@ async function openProject(id) {
     map.setView(c["gaia:view"].center, c["gaia:view"].zoom);
     map.setMaxBounds([[s - 2, w - 2], [n + 2, e + 2]]);
     renderMenu(await loadItems(c), { project:c });
-    if (context) renderMenu(await loadItems(context), { honorDefaults:false, openFirst:false });
+    for (const c of contexts) renderMenu(await loadItems(c), { honorDefaults:false, openFirst:false });
 }
 function markActive(id) {
     document.querySelectorAll("#projects button").forEach(b => b.classList.toggle("on", b.dataset.id === id));
@@ -251,7 +272,7 @@ function markActive(id) {
     const cols = await Promise.all(root.links.filter(l => l.rel === "child").map(async l => {
         const href = abs(l.href, ROOT); const c = structuredClone(await getJSON(href)); c._href = href; return c; }));
     projects = cols.filter(c => c["gaia:role"] !== "context");
-    context = cols.find(c => c["gaia:role"] === "context") || null;
+    contexts = cols.filter(c => c["gaia:role"] === "context");
     const box = document.getElementById("projects");
     box.innerHTML = `<button data-id="all">All projects <small>${projects.length} collections</small></button>` +
         projects.map(c => `<button data-id="${esc(c.id)}">${esc(c.title)} <small>${alternates(c).length ? "2D + 3D" : "2D"}</small></button>`).join("");
